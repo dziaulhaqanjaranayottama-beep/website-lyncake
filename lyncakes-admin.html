@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LynCakes Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bd:#3a1f08;--bm:#7c4a1e;--bl:#c47d3e;--bl2:#e8a45a;
+  --cr:#f7eed8;--cl:#fdf8ef;--wh:#ffffff;--td:#1e0f02;--tm:#6b4226;
+  --gd:#c9920b;--gd2:#f0c040;
+  font-family:'DM Sans',sans-serif;
+}
+::-webkit-scrollbar{width:5px;background:var(--cr);}
+::-webkit-scrollbar-thumb{background:var(--bl);border-radius:10px;}
+body{background:#f8f9fa;min-height:100vh;color:var(--td);}
+
+/* LOGIN */
+#loginScreen{
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;background:linear-gradient(160deg,var(--bd) 0%,#3f1a03 60%,#7c4a1e 100%);
+  position:relative;overflow:hidden;
+}
+#loginScreen::before{
+  content:'';position:absolute;top:-100px;right:-100px;width:400px;height:400px;
+  border-radius:50%;background:radial-gradient(circle,rgba(196,125,62,.15) 0%,transparent 70%);
+}
+.login-card{
+  background:rgba(253,248,239,.97);backdrop-filter:blur(20px);
+  border-radius:28px;padding:40px 36px;width:100%;max-width:400px;
+  box-shadow:0 24px 64px rgba(0,0,0,.3);position:relative;z-index:1;
+}
+.login-logo{font-family:'Cormorant Garamond',serif;font-size:42px;font-style:italic;font-weight:300;color:var(--bd);text-align:center;letter-spacing:2px;}
+.login-tagline{text-align:center;color:var(--tm);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;margin:4px 0 8px;}
+.login-badge{display:inline-flex;background:var(--bd);color:var(--wh);font-size:10px;padding:3px 12px;border-radius:20px;letter-spacing:1px;margin:0 auto 28px;display:flex;width:fit-content;}
+.form-group{margin-bottom:18px;}
+.form-group label{font-size:11px;color:var(--tm);margin-bottom:7px;display:block;letter-spacing:1px;text-transform:uppercase;}
+.form-input{width:100%;padding:13px 16px;border:1.5px solid #e0c99a;border-radius:14px;background:var(--cl);font-size:14px;color:var(--td);outline:none;transition:border-color .2s;font-family:'DM Sans',sans-serif;}
+.form-input:focus{border-color:var(--bl);}
+.btn-primary{background:linear-gradient(135deg,var(--bd) 0%,var(--bm) 100%);color:var(--wh);border:none;padding:14px 24px;border-radius:40px;font-size:15px;cursor:pointer;width:100%;box-shadow:0 4px 16px rgba(58,31,8,.25);transition:all .22s;font-family:'DM Sans',sans-serif;}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(58,31,8,.35);}
+.login-hint{text-align:center;font-size:12px;color:var(--tm);margin-top:16px;opacity:.7;}
+.back-link{text-align:center;margin-top:16px;}
+.back-link a{color:var(--tm);font-size:12px;text-decoration:underline;cursor:pointer;}
+
+/* ADMIN DASHBOARD */
+.admin-wrapper{display:none;min-height:100vh;background:#f8f9fa;} /* display none default, shown after login */
+.admin-sidebar{width:240px;background:linear-gradient(180deg,var(--bd) 0%,#2a1503 100%);color:var(--wh);padding:24px 0;display:flex;flex-direction:column;position:fixed;height:100vh;z-index:10;}
+.admin-logo{font-family:'Cormorant Garamond',serif;font-size:24px;font-style:italic;text-align:center;padding-bottom:24px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:8px;}
+.admin-nav-link{display:flex;align-items:center;gap:12px;padding:12px 24px;color:rgba(255,255,255,.6);cursor:pointer;transition:all .2s;font-size:14px;border-left:3px solid transparent;}
+.admin-nav-link:hover{background:rgba(255,255,255,.05);color:var(--wh);}
+.admin-nav-link.active{background:rgba(255,255,255,.1);color:var(--wh);border-left-color:var(--bl);}
+.admin-main{margin-left:240px;flex:1;padding:32px;background:#f8f9fa;min-height:100vh;}
+.admin-header-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;padding-bottom:16px;border-bottom:1px solid #e9ecef;}
+.admin-header-bar h2{font-family:'Cormorant Garamond',serif;font-size:28px;font-style:italic;color:var(--td);}
+.admin-date{color:var(--tm);font-size:13px;}
+.admin-card{background:var(--wh);border-radius:16px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.04);border:1px solid #e9ecef;margin-bottom:20px;}
+.admin-stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.admin-stat-card{background:var(--wh);padding:20px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.04);border:1px solid #e9ecef;text-align:left;}
+.admin-stat-label{font-size:12px;color:var(--tm);text-transform:uppercase;letter-spacing:.5px;}
+.admin-stat-value{font-size:24px;font-weight:700;color:var(--td);margin-top:6px;font-family:'Cormorant Garamond',serif;}
+.admin-table{width:100%;border-collapse:collapse;font-size:13px;}
+.admin-table th{text-align:left;padding:12px 16px;background:var(--cl);color:var(--tm);font-size:11px;text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid #e9ecef;}
+.admin-table td{padding:12px 16px;border-bottom:1px solid #f1f1f1;color:var(--td);vertical-align:middle;}
+.admin-table tr:hover td{background:rgba(253,248,239,.5);}
+.admin-action-btn{padding:5px 12px;border-radius:6px;border:none;font-size:11px;cursor:pointer;font-weight:600;margin-right:4px;font-family:'DM Sans',sans-serif;}
+.admin-action-btn.edit{background:#e8f4fd;color:#004085;}.admin-action-btn.delete{background:#fde8e8;color:#721c24;}.admin-action-btn.confirm{background:#e6f7e6;color:#155724;}
+.admin-form-group{margin-bottom:16px;}.admin-form-group label{display:block;font-size:12px;color:var(--tm);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;}.admin-form-input{width:100%;padding:10px 14px;border:1.5px solid #e0c99a;border-radius:8px;font-size:13px;background:var(--wh);outline:none;font-family:'DM Sans',sans-serif;}.admin-form-input:focus{border-color:var(--bl);}
+.admin-chart-bar{display:flex;align-items:flex-end;gap:8px;height:120px;padding-top:10px;}
+.admin-bar{flex:1;background:linear-gradient(to top,var(--bd),var(--bm));border-radius:4px 4px 0 0;position:relative;transition:height .5s;}
+.btn-logout{background:transparent;color:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.2);padding:12px 24px;border-radius:8px;font-size:14px;cursor:pointer;width:calc(100% - 48px);margin:16px 24px auto;transition:all .2s;font-family:'DM Sans',sans-serif;}
+.btn-logout:hover{background:rgba(255,255,255,.1);color:var(--wh);border-color:rgba(255,255,255,.4);}
+
+.oc-status{padding:4px 10px;border-radius:20px;font-size:10px;font-weight:600;letter-spacing:.5px;}
+.oc-status.proses{background:#fff3cd;color:#856404;}
+.oc-status.kirim{background:#cce5ff;color:#004085;}
+.oc-status.selesai{background:#d4edda;color:#155724;}
+.oc-status.batal{background:#f8d7da;color:#721c24;}
+
+.toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%) translateY(10px);background:rgba(30,15,2,.9);backdrop-filter:blur(8px);color:var(--wh);padding:10px 24px;border-radius:40px;font-size:13px;z-index:9999;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@media(max-width:768px){
+  .admin-sidebar{display:none;}.admin-main{margin-left:0;padding:16px;}.admin-stat-grid{grid-template-columns:1fr 1fr;}.admin-table{font-size:11px;}.admin-table th, .admin-table td{padding:8px;}.admin-header-bar h2{font-size:22px;}
+}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">LynCakes</div>
+    <div class="login-tagline">Admin Dashboard</div>
+    <div class="login-badge">ADMIN PANEL</div><br>
+    <div class="form-group">
+      <label>Username</label>
+      <input class="form-input" type="text" id="loginUser" placeholder="Username admin">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input class="form-input" type="password" id="loginPass" placeholder="Password admin">
+    </div>
+    <button class="btn-primary" onclick="doLogin()">Masuk</button>
+    <div class="login-hint">Default: admin / lyncakes_123</div>
+    <div class="back-link"><a href="index.html">← Kembali ke Halaman Utama</a></div>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="admin-wrapper" id="adminAppContainer">
+  <aside class="admin-sidebar">
+    <div class="admin-logo">LynCakes Admin</div>
+    <nav>
+      <a onclick="showAdminView('dashboard')" class="admin-nav-link active" id="admin-nav-dashboard">📊 Dashboard</a>
+      <a onclick="showAdminView('produk')" class="admin-nav-link" id="admin-nav-produk">🍰 Produk</a>
+      <a onclick="showAdminView('pesanan')" class="admin-nav-link" id="admin-nav-pesanan">📦 Pesanan</a>
+      <a onclick="showAdminView('ulasan')" class="admin-nav-link" id="admin-nav-ulasan">⭐ Ulasan</a>
+      <a onclick="showAdminView('pelanggan')" class="admin-nav-link" id="admin-nav-pelanggan">👥 Pelanggan</a>
+      <a onclick="showAdminView('analitik')" class="admin-nav-link" id="admin-nav-analitik">📈 Analitik</a>
+      <a onclick="showAdminView('pengaturan')" class="admin-nav-link" id="admin-nav-pengaturan">⚙️ Pengaturan</a>
+    </nav>
+    <button class="btn-logout" onclick="doLogoutAdmin()">Log out Admin</button>
+  </aside>
+  
+  <main class="admin-main">
+    <div class="admin-header-bar">
+      <h2 id="adminPageTitle">Dashboard</h2>
+      <div class="admin-date" id="adminDate"></div>
+    </div>
+    <div id="adminContent"></div>
+  </main>
+</div>
+
+<script>
+const DB = {
+  getProducts: () => JSON.parse(localStorage.getItem('lyncakes_products')) || [
+    {id:1, name:'Cake Tape Original', price:47000, rating:4.5, tag:'all', img:'./img/Cake tape original.jpg', desc:'', status:'active', reviews:[]},
+    {id:2, name:'Cake Tape Chocochips', price:50000, rating:4.7, tag:'trending', img:'./img/Cake tape cokocip.jpg', desc:'', status:'active', reviews:[]},
+    {id:3, name:'Cake Tape Cheese', price:50000, rating:4.9, tag:'best', img:'./img/Cake tape cheese.jpg', desc:'', status:'active', reviews:[]},
+    {id:4, name:'Cake Tape Raisin', price:50000, rating:4.5, tag:'all', img:'./img/Cake tape raisin.jpg', desc:'', status:'active', reviews:[]},
+    {id:5, name:'Cake Tape Choco Cheese', price:55000, rating:4.6, tag:'trending', img:'./img/Cake tape choco cheese.jpg', desc:'', status:'active', reviews:[]},
+    {id:6, name:'Cake Tape Choco Raisin', price:55000, rating:4.5, tag:'trending', img:'./img/Cake tape choco raisin.jpg', desc:'', status:'active', reviews:[]},
+    {id:7, name:'Cake Tape Raisin Cheese', price:58000, rating:4.7, tag:'best', img:'./img/Cake tape raisin cheese.jpg', desc:'', status:'active', reviews:[]}
+  ],
+  setProducts: (data) => localStorage.setItem('lyncakes_products', JSON.stringify(data)),
+  getOrders: () => JSON.parse(localStorage.getItem('lyncakes_orders')) || [],
+  setOrders: (data) => localStorage.setItem('lyncakes_orders', JSON.stringify(data)),
+  updateOrder: (id, status) => { const orders = DB.getOrders(); const o = orders.find(x=>x.id===id); if(o) o.status = status; DB.setOrders(orders); }
+};
+
+function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); }
+
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value.trim();
+  if(u === 'admin' && p === 'lyncakes_123') {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminAppContainer').style.display = 'flex';
+    document.getElementById('adminDate').textContent = new Date().toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+    showAdminView('dashboard');
+    showToast('Selamat datang, Admin! 👋');
+  } else {
+    showToast('Username atau password admin salah!');
+  }
+}
+
+function doLogoutAdmin() {
+  document.getElementById('adminAppContainer').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+}
+
+function showAdminView(view) {
+  document.querySelectorAll('.admin-nav-link').forEach(el => el.classList.remove('active'));
+  const navEl = document.getElementById('admin-nav-' + view);
+  if(navEl) navEl.classList.add('active');
+  
+  const contentEl = document.getElementById('adminContent');
+  const titleEl = document.getElementById('adminPageTitle');
+  
+  switch(view) {
+    case 'dashboard': renderAdminDashboard(contentEl, titleEl); break;
+    case 'produk': renderAdminProducts(contentEl, titleEl); break;
+    case 'pesanan': renderAdminOrders(contentEl, titleEl); break;
+    case 'ulasan': renderAdminReviews(contentEl, titleEl); break;
+    case 'pelanggan': renderAdminCustomers(contentEl, titleEl); break;
+    case 'analitik': renderAdminAnalytics(contentEl, titleEl); break;
+    case 'pengaturan': renderAdminSettings(contentEl, titleEl); break;
+  }
+}
+
+function renderAdminDashboard(el, title) {
+  title.textContent = 'Dashboard';
+  const orders = DB.getOrders();
+  const products = DB.getProducts();
+  const totalRevenue = orders.filter(o => o.status === 'selesai').reduce((acc, o) => acc + o.total, 0);
+  const totalOrders = orders.length;
+  const totalProducts = products.length;
+  const uniqueCustomers = [...new Set(orders.map(o => o.customer))].length;
+
+  let recentOrdersHtml = orders.length === 0 ? '<tr><td colspan="5" style="text-align:center;color:var(--tm);padding:20px;">Belum ada pesanan</td></tr>' : 
+  orders.slice(-5).reverse().map(o => {
+    const statusText = {proses:'Diproses', kirim:'Dikirim', selesai:'Selesai', batal:'Dibatalkan'}[o.status];
+    return `<tr><td><strong>${o.id}</strong></td><td>${o.customer}</td><td>IDR ${o.total.toLocaleString('id-ID')}</td><td>${o.date}</td><td><span class="oc-status ${o.status}">${statusText}</span></td></tr>`;
+  }).join('');
+
+  el.innerHTML = `
+    <div class="admin-stat-grid">
+      <div class="admin-stat-card"><div class="admin-stat-label">Total Pendapatan</div><div class="admin-stat-value">IDR ${totalRevenue.toLocaleString('id-ID')}</div></div>
+      <div class="admin-stat-card"><div class="admin-stat-label">Total Pesanan</div><div class="admin-stat-value">${totalOrders}</div></div>
+      <div class="admin-stat-card"><div class="admin-stat-label">Jumlah Produk</div><div class="admin-stat-value">${totalProducts}</div></div>
+      <div class="admin-stat-card"><div class="admin-stat-label">Pelanggan Aktif</div><div class="admin-stat-value">${uniqueCustomers}</div></div>
+    </div>
+    <div class="admin-card">
+      <h3 style="margin-bottom:16px;font-size:16px;">Pesanan Terbaru</h3>
+      <div style="overflow-x:auto;">
+        <table class="admin-table">
+          <thead><tr><th>ID Pesanan</th><th>Customer</th><th>Total</th><th>Tanggal</th><th>Status</th></tr></thead>
+          <tbody>${recentOrdersHtml}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderAdminProducts(el, title) {
+  title.textContent = 'Manajemen Produk';
+  const products = DB.getProducts();
+  let html = products.map(p => `
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:10px;"><img src="${p.img}" style="width:40px;height:40px;border-radius:8px;object-fit:cover;" onerror="this.style.background='var(--cr)'"><span>${p.name}</span></div></td>
+      <td>IDR ${p.price.toLocaleString('id-ID')}</td>
+      <td>${p.tag === 'trending' ? 'Trending' : p.tag === 'best' ? 'Best Seller' : 'Regular'}</td>
+      <td>⭐ ${p.rating}</td>
+      <td><span class="oc-status selesai">Aktif</span></td>
+      <td><button class="admin-action-btn edit">Edit</button></td>
+    </tr>
+  `).join('');
+
+  el.innerHTML = `<div class="admin-card"><div style="overflow-x:auto;"><table class="admin-table"><thead><tr><th>Produk</th><th>Harga</th><th>Kategori</th><th>Rating</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${html}</tbody></table></div><div style="padding:12px;font-size:12px;color:var(--tm);">Menampilkan ${products.length} produk</div></div>`;
+}
+
+function renderAdminOrders(el, title) {
+  title.textContent = 'Manajemen Pesanan';
+  const orders = DB.getOrders();
+  let html = orders.length === 0 ? '<tr><td colspan="7" style="text-align:center;color:var(--tm);padding:20px;">Belum ada pesanan masuk</td></tr>' : orders.slice().reverse().map(o => {
+    const statusText = {proses:'Diproses', kirim:'Dikirim', selesai:'Selesai', batal:'Dibatalkan'}[o.status];
+    let action = '';
+    if(o.status === 'proses') action = `<button class="admin-action-btn confirm" onclick="updateAdminOrder('${o.id}','kirim')">Kirim</button>`;
+    if(o.status === 'kirim') action = `<button class="admin-action-btn confirm" onclick="updateAdminOrder('${o.id}','selesai')">Selesai</button>`;
+    if(o.status !== 'batal' && o.status !== 'selesai') action += `<button class="admin-action-btn delete" onclick="updateAdminOrder('${o.id}','batal')">Batal</button>`;
+    
+    return `<tr><td><strong>${o.id}</strong></td><td>${o.date}</td><td>${o.customer}</td><td>IDR ${o.total.toLocaleString('id-ID')}</td><td>${o.deliveryMethod || '-'}</td><td><span class="oc-status ${o.status}">${statusText}</span></td><td>${action}</td></tr>`;
+  }).join('');
+
+  el.innerHTML = `<div class="admin-card"><div style="overflow-x:auto;"><table class="admin-table"><thead><tr><th>ID</th><th>Tanggal</th><th>Customer</th><th>Total</th><th>Pengiriman</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${html}</tbody></table></div></div>`;
+}
+
+function updateAdminOrder(id, status) {
+  DB.updateOrder(id, status);
+  showAdminView('pesanan');
+  showToast('Status pesanan diperbarui! ✅');
+}
+
+function renderAdminReviews(el, title) {
+  title.textContent = 'Manajemen Ulasan';
+  const products = DB.getProducts();
+  let reviews = [];
+  products.forEach(p => {
+    if(p.reviews && p.reviews.length > 0) {
+      p.reviews.forEach(r => reviews.push({...r, productName: p.name}));
+    }
+  });
+
+  let html = reviews.length === 0 ? '<div style="text-align:center;color:var(--tm);padding:40px;">Belum ada ulasan</div>' : reviews.map(r => `
+    <div style="display:flex;gap:16px;padding:16px 0;border-bottom:1px solid #eee;">
+      <div style="width:40px;height:40px;border-radius:50%;background:var(--cr);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--bm);flex-shrink:0;">${r.name.charAt(0)}</div>
+      <div style="flex:1;">
+        <div style="display:flex;justify-content:space-between;"><strong style="font-size:14px;">${r.name}</strong><span style="font-size:12px;color:var(--tm);">${r.date}</span></div>
+        <div style="font-size:12px;color:var(--bm);margin:4px 0;">Produk: ${r.productName}</div>
+        <div style="color:var(--gd);font-size:12px;">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+        <div style="font-size:13px;color:var(--tm);margin-top:6px;">${r.text}</div>
+      </div>
+    </div>
+  `).join('');
+
+  el.innerHTML = `<div class="admin-card">${html}</div>`;
+}
+
+function renderAdminCustomers(el, title) {
+  title.textContent = 'Data Pelanggan';
+  const orders = DB.getOrders();
+  const customerMap = {};
+  orders.forEach(o => {
+    if(!customerMap[o.customer]) customerMap[o.customer] = {orders: 0, total: 0};
+    customerMap[o.customer].orders++;
+    customerMap[o.customer].total += o.total;
+  });
+
+  let html = Object.keys(customerMap).length === 0 ? '<tr><td colspan="4" style="text-align:center;color:var(--tm);padding:20px;">Belum ada data pelanggan</td></tr>' : Object.keys(customerMap).map(name => `
+    <tr><td><strong>${name}</strong></td><td>${name.toLowerCase().replace(/\s/g,'')}@email.com</td><td>${customerMap[name].orders} Pesanan</td><td>IDR ${customerMap[name].total.toLocaleString('id-ID')}</td></tr>
+  `).join('');
+
+  el.innerHTML = `<div class="admin-card"><div style="overflow-x:auto;"><table class="admin-table"><thead><tr><th>Pelanggan</th><th>Email</th><th>Total Pesanan</th><th>Total Belanja</th></tr></thead><tbody>${html}</tbody></table></div></div>`;
+}
+
+function renderAdminAnalytics(el, title) {
+  title.textContent = 'Analitik & Laporan';
+  const orders = DB.getOrders();
+  const totalRevenue = orders.reduce((acc, o) => acc + o.total, 0);
+  const avgRating = (DB.getProducts().reduce((acc, p) => acc + p.rating, 0) / DB.getProducts().length).toFixed(1);
+  
+  const days = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+  const values = [40, 70, 50, 90, 60, 85, 75]; // Dummy data for chart
+
+  el.innerHTML = `
+    <div class="admin-stat-grid" style="grid-template-columns: repeat(4, 1fr);">
+      <div class="admin-stat-card"><div class="admin-stat-label">Total Pendapatan</div><div class="admin-stat-value">IDR ${totalRevenue.toLocaleString('id-ID')}</div></div>
+      <div class="admin-stat-card"><div class="admin-stat-label">Total Pesanan</div><div class="admin-stat-value">${orders.length}</div></div>
+      <div class="admin-stat-card"><div class="admin-stat-label">Rata-rata Rating</div><div class="admin-stat-value">⭐ ${avgRating}</div></div>
+      <div class="admin-stat-card"><div class="admin-stat-label">Pesanan Proses</div><div class="admin-stat-value">${orders.filter(o=>o.status==='proses').length}</div></div>
+    </div>
+    <div class="admin-card">
+      <h3 style="margin-bottom:16px;font-size:16px;">Penjualan Mingguan</h3>
+      <div class="admin-chart-bar">
+        ${values.map((v, i) => `<div style="flex:1;text-align:center;"><div class="admin-bar" style="height:${v}%;"></div><div style="font-size:11px;color:var(--tm);margin-top:6px;">${days[i]}</div></div>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderAdminSettings(el, title) {
+  title.textContent = 'Pengaturan Toko';
+  el.innerHTML = `
+    <div class="admin-card">
+      <div class="admin-form-group"><label>Nama Toko</label><input class="admin-form-input" type="text" value="LynCakes Shop"></div>
+      <div class="admin-form-group"><label>Nomor WhatsApp</label><input class="admin-form-input" type="text" value="6281220132577"></div>
+      <div class="admin-form-group"><label>Kota</label><input class="admin-form-input" type="text" value="Semarang"></div>
+      <div class="admin-form-group"><label>Ongkos Kirim Default</label><input class="admin-form-input" type="number" value="5000"></div>
+      <div class="admin-form-group"><label>Alamat Toko</label><textarea class="admin-form-input" rows="3" style="resize:none;">Jl. Contoh No.123, Semarang</textarea></div>
+      <button class="btn-primary" onclick="showToast('Pengaturan disimpan! ✅')" style="width:auto; padding:12px 32px; border-radius:8px;">Simpan Pengaturan</button>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
